@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexo: Arquitecto de coherencia metodológica</title>
+  <style>
+    :root {
+      /* Paleta pastel verde azulado y ocre cálido con alto contraste */
+      --teal-50: #f2fbf9;
+      --teal-100: #dff3ef;
+      --teal-200: #bfe6df;
+      --teal-300: #8ecfc4;
+      --teal-600: #2b7a70;
+      --teal-800: #1b524b;
+      --teal-900: #103631;
+
+      --ochre-50: #fdf9f0;
+      --ochre-100: #f8eed8;
+      --ochre-200: #eedbb4;
+      --ochre-400: #cfa35f;
+      --ochre-700: #7c561d;
+      --ochre-900: #4a320d;
+
+      --surface: #ffffff;
+      --bg-page: #f5f9f8;
+      --text-main: #1a2b29;
+      --text-muted: #465c59;
+      --border-soft: #cde0dc;
+      --danger-bg: #fdecec;
+      --danger-text: #8f1d1d;
+      --danger-border: #e5a9a9;
+
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-card: 0 6px 20px rgba(27, 82, 75, 0.06);
+      --focus-ring: 0 0 0 3px rgba(43, 122, 112, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    /* Enlace saltar al contenido para accesibilidad */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--teal-900);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      z-index: 1000;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      left: 16px;
+      outline: 3px solid var(--ochre-400);
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* Hero degradado pastel */
+    .hero {
+      background: linear-gradient(135deg, var(--teal-100) 0%, var(--teal-50) 48%, var(--ochre-100) 100%);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 28px 20px 32px;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    .hero-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-logo {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 8px;
+      border: 1px solid var(--teal-200);
+      box-shadow: 0 4px 12px rgba(27, 82, 75, 0.08);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      color: var(--teal-900);
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    /* Barra de sesión JSON y utilidades */
+    .session-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+    }
+
+    .autosave-badge {
+      font-size: 0.82rem;
+      color: var(--teal-800);
+      background: var(--teal-100);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* Botones */
+    button, .btn-label {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-teal {
+      background-color: var(--teal-600);
+      color: #ffffff;
+    }
+
+    .btn-teal:hover {
+      background-color: var(--teal-800);
+    }
+
+    .btn-soft-teal {
+      background-color: var(--teal-100);
+      color: var(--teal-900);
+      border-color: var(--teal-200);
+    }
+
+    .btn-soft-teal:hover {
+      background-color: var(--teal-200);
+    }
+
+    .btn-soft-ochre {
+      background-color: var(--ochre-100);
+      color: var(--ochre-900);
+      border-color: var(--ochre-200);
+    }
+
+    .btn-soft-ochre:hover {
+      background-color: var(--ochre-200);
+    }
+
+    .btn-ghost {
+      background-color: var(--surface);
+      color: var(--text-main);
+      border-color: var(--border-soft);
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--teal-50);
+    }
+
+    .btn-danger-sm {
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+      padding: 5px 10px;
+      font-size: 0.82rem;
+    }
+
+    .btn-generate {
+      width: 100%;
+      justify-content: center;
+      padding: 15px 22px;
+      font-size: 1.08rem;
+      background: linear-gradient(135deg, var(--teal-600), var(--teal-800));
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      box-shadow: 0 8px 18px rgba(27, 82, 75, 0.2);
+      margin-top: 8px;
+    }
+
+    .btn-generate:hover {
+      background: linear-gradient(135deg, var(--teal-800), var(--teal-900));
+    }
+
+    /* Layout principal */
+    main {
+      padding: 24px 20px 60px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--teal-100);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--teal-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-step {
+      background: var(--ochre-100);
+      color: var(--ochre-900);
+      border: 1px solid var(--ochre-200);
+      font-size: 0.78rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* Formularios */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--teal-900);
+    }
+
+    .req {
+      color: #b42318;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.93rem;
+      color: var(--text-main);
+      background-color: #fcfffe;
+    }
+
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .field-error input,
+    .field-error select {
+      border-color: #b42318;
+      background-color: #fff8f8;
+    }
+
+    .error-msg {
+      font-size: 0.8rem;
+      color: var(--danger-text);
+      display: none;
+    }
+
+    .field-error .error-msg {
+      display: block;
+    }
+
+    /* Bloques de variables */
+    .var-box {
+      background: var(--teal-50);
+      border: 1px solid var(--teal-200);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .var-box.v2 {
+      background: var(--ochre-50);
+      border-color: var(--ochre-200);
+    }
+
+    .var-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .var-tag {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--teal-800);
+    }
+
+    .var-box.v2 .var-tag {
+      color: var(--ochre-900);
+    }
+
+    .dim-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .dim-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dim-badge {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--teal-900);
+      min-width: 44px;
+      text-align: center;
+    }
+
+    /* Cruce de dimensiones */
+    .matrix-map {
+      margin-top: 18px;
+      background: #f9fbfa;
+      border: 1px dashed var(--teal-300);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .map-item {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Panel de resultados */
+    .results-section {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .results-section.visible {
+      display: flex;
+    }
+
+    .export-toolbar {
+      background: linear-gradient(90deg, var(--teal-100), var(--ochre-100));
+      border: 1px solid var(--teal-200);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .export-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .result-list {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hypothesis-pair {
+      background: var(--teal-50);
+      border-left: 4px solid var(--teal-600);
+      padding: 10px 14px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 10px;
+    }
+
+    .hypothesis-pair p {
+      margin: 4px 0;
+    }
+
+    /* Tablas en pantalla y APA 7 */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .apa-caption {
+      margin-bottom: 8px;
+    }
+
+    .apa-caption .apa-num {
+      font-weight: 700;
+      display: block;
+    }
+
+    .apa-caption .apa-title {
+      font-style: italic;
+      display: block;
+      color: var(--text-muted);
+    }
+
+    table.apa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      border-top: 2px solid #1a2b29;
+      border-bottom: 2px solid #1a2b29;
+    }
+
+    table.apa-table th {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid #1a2b29;
+      background-color: var(--teal-50);
+      color: var(--teal-900);
+      font-weight: 700;
+    }
+
+    table.apa-table td {
+      padding: 9px 10px;
+      vertical-align: top;
+      border-bottom: 1px solid #e6efed;
+    }
+
+    table.apa-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .apa-note {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--teal-900);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      font-size: 0.9rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 2000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Estilos de impresión estrictos APA 7 */
+    @media print {
+      @page {
+        size: letter;
+        margin: 2.54cm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-family: "Times New Roman", Times, serif !important;
+        font-size: 12pt !important;
+        line-height: 2 !important;
+      }
+
+      .hero,
+      #config-panel,
+      .export-toolbar,
+      .no-print,
+      .toast,
+      .skip-link {
+        display: none !important;
+      }
+
+      main {
+        padding: 0 !important;
+      }
+
+      .card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin-bottom: 18pt !important;
+        page-break-inside: avoid;
+      }
+
+      .card-header {
+        border-bottom: none !important;
+        padding-bottom: 0 !important;
+        margin-bottom: 6pt !important;
+      }
+
+      .card-title {
+        font-size: 12pt !important;
+        font-weight: bold !important;
+        color: #000000 !important;
+      }
+
+      table.apa-table {
+        font-family: "Times New Roman", Times, serif !important;
+        font-size: 10pt !important;
+        line-height: 1.5 !important;
+        border-top: 1.5pt solid #000000 !important;
+        border-bottom: 1.5pt solid #000000 !important;
+      }
+
+      table.apa-table th {
+        background: transparent !important;
+        color: #000000 !important;
+        border-bottom: 1pt solid #000000 !important;
+      }
+
+      table.apa-table td {
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="brand">
+        <!-- Logotipo SVG de Nexo: conexión de nodos metodológicos -->
+        <svg class="brand-logo" viewBox="0 0 80 80" role="img" aria-label="Logotipo de Nexo">
+          <line x1="22" y1="24" x2="58" y2="24" stroke="#2b7a70" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="22" y1="56" x2="58" y2="56" stroke="#cfa35f" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="22" y1="24" x2="40" y2="40" stroke="#1b524b" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="58" y1="24" x2="40" y2="40" stroke="#1b524b" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="40" y1="40" x2="22" y2="56" stroke="#7c561d" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="40" y1="40" x2="58" y2="56" stroke="#7c561d" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="22" cy="24" r="6" fill="#2b7a70"/>
+          <circle cx="58" cy="24" r="6" fill="#2b7a70"/>
+          <circle cx="40" cy="40" r="7.5" fill="#1b524b"/>
+          <circle cx="22" cy="56" r="6" fill="#cfa35f"/>
+          <circle cx="58" cy="56" r="6" fill="#cfa35f"/>
+        </svg>
+        <div>
+          <h1>Nexo: Arquitecto de coherencia metodológica</h1>
+          <p>Generador automatizado de título, problema, objetivos, hipótesis y matrices cuantitativas en APA 7.ª edición</p>
+        </div>
+      </div>
+
+      <div class="session-bar" aria-label="Gestión de sesión y proyecto">
+        <span id="autosave-status" class="autosave-badge" aria-live="polite">Sesión lista</span>
+        <button type="button" class="btn-soft-teal" id="btn-export-json" title="Descargar progreso en archivo JSON">
+          💾 Guardar sesión (.json)
+        </button>
+        <label for="input-import-json" class="btn-label btn-soft-ochre" tabindex="0">
+          📂 Cargar sesión (.json)
+        </label>
+        <input type="file" id="input-import-json" accept=".json,application/json" hidden />
+        <button type="button" class="btn-ghost" id="btn-load-demo" onclick="window.nexoLoadDemo && window.nexoLoadDemo()">✨ Cargar ejemplo</button>
+        <button type="button" class="btn-ghost" id="btn-clear-all" onclick="window.nexoClearAll && window.nexoClearAll()">🧹 Limpiar</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <div class="workspace">
+      <!-- PANEL DE CONFIGURACIÓN -->
+      <form id="config-panel" novalidate>
+        <!-- 1. Datos contextuales -->
+        <section class="card" aria-labelledby="sec-contexto">
+          <div class="card-header">
+            <h2 class="card-title" id="sec-contexto">
+              <span class="badge-step">Paso 1</span> Datos contextuales del estudio
+            </h2>
+          </div>
+          <div class="grid-2">
+            <div class="field" id="wrap-org">
+              <label for="org">Organización / Empresa / Rubro <span class="req">*</span></label>
+              <input type="text" id="org" placeholder="Ej. Municipalidad Provincial de Huaraz / Empresa Textil Andina" required />
+              <span class="error-msg">Ingrese la organización, institución o rubro de estudio.</span>
+            </div>
+            <div class="field" id="wrap-pop">
+              <label for="population">Población de estudio <span class="req">*</span></label>
+              <input type="text" id="population" placeholder="Ej. colaboradores administrativos / docentes universitarios" required />
+              <span class="error-msg">Ingrese la población de estudio.</span>
+            </div>
+            <div class="field" id="wrap-place">
+              <label for="place">Lugar (Ciudad / Región / País) <span class="req">*</span></label>
+              <input type="text" id="place" placeholder="Ej. Huaraz, Áncash" required />
+              <span class="error-msg">Ingrese el lugar donde se desarrolla la investigación.</span>
+            </div>
+            <div class="field" id="wrap-year">
+              <label for="year">Año <span class="req">*</span></label>
+              <input type="text" id="year" placeholder="Ej. 2026" value="2026" required />
+              <span class="error-msg">Ingrese el año de ejecución del estudio.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Variables y dimensiones -->
+        <section class="card" aria-labelledby="sec-variables" style="margin-top: 20px;">
+          <div class="card-header">
+            <h2 class="card-title" id="sec-variables">
+              <span class="badge-step">Paso 2</span> Variables de estudio, dimensiones y cruce
+            </h2>
+          </div>
+
+          <div class="grid-2">
+            <!-- Variable 1 -->
+            <div class="var-box">
+              <div class="var-box-header">
+                <span class="var-tag">Variable 1 (Independiente / Predictor)</span>
+                <button type="button" class="btn-soft-teal" id="btn-suggest-v1">💡 Sugerir definición</button>
+              </div>
+              <div class="field" id="wrap-v1-name">
+                <label for="v1-name">Nombre de la Variable 1 <span class="req">*</span></label>
+                <input type="text" id="v1-name" placeholder="Ej. Clima organizacional" required />
+                <span class="error-msg">Ingrese el nombre de la Variable 1.</span>
+              </div>
+              <div class="field" style="margin-top: 10px;">
+                <label for="v1-def">Definición conceptual (opcional)</label>
+                <textarea id="v1-def" placeholder="Defina conceptualmente la Variable 1 con cita de autor..."></textarea>
+              </div>
+              <div style="margin-top: 12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <label>Dimensiones de V1 (máx. 6)</label>
+                  <button type="button" class="btn-soft-teal" id="btn-add-d1">+ Agregar dimensión</button>
+                </div>
+                <div id="d1-list" class="dim-list"></div>
+              </div>
+            </div>
+
+            <!-- Variable 2 -->
+            <div class="var-box v2">
+              <div class="var-box-header">
+                <span class="var-tag">Variable 2 (Dependiente / Criterio)</span>
+                <button type="button" class="btn-soft-ochre" id="btn-suggest-v2">💡 Sugerir definición</button>
+              </div>
+              <div class="field" id="wrap-v2-name">
+                <label for="v2-name">Nombre de la Variable 2 <span class="req">*</span></label>
+                <input type="text" id="v2-name" placeholder="Ej. Desempeño laboral" required />
+                <span class="error-msg">Ingrese el nombre de la Variable 2.</span>
+              </div>
+              <div class="field" style="margin-top: 10px;">
+                <label for="v2-def">Definición conceptual (opcional)</label>
+                <textarea id="v2-def" placeholder="Defina conceptualmente la Variable 2 con cita de autor..."></textarea>
+              </div>
+              <div style="margin-top: 12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <label>Dimensiones de V2 (máx. 6)</label>
+                  <button type="button" class="btn-soft-ochre" id="btn-add-d2">+ Agregar dimensión</button>
+                </div>
+                <div id="d2-list" class="dim-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cruce de dimensiones -->
+          <div class="matrix-map">
+            <strong>🔗 Cruce de dimensiones para problemas, objetivos e hipótesis específicas</strong>
+            <p style="margin: 4px 0 0; font-size: 0.86rem; color: var(--text-muted);">
+              Por defecto se articula cada dimensión de V1 con su par en V2 (D1→D1, D2→D2…). Si selecciona «Variable 2 completa», la dimensión de V1 se cruzará con toda la Variable 2.
+            </p>
+            <div id="cross-map-container" class="map-grid"></div>
+          </div>
+        </section>
+
+        <!-- 3. Parámetros metodológicos -->
+        <section class="card" aria-labelledby="sec-params" style="margin-top: 20px;">
+          <div class="card-header">
+            <h2 class="card-title" id="sec-params">
+              <span class="badge-step">Paso 3</span> Parámetros metodológicos y psicométricos
+            </h2>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="author">Autor metodológico</label>
+              <select id="author">
+                <option value="vara">Arístides Vara Horna (¿En qué medida…? / p &lt; 0,05)</option>
+                <option value="sampieri">Roberto Hernández Sampieri (Direccional: A mayor…)</option>
+                <option value="villanueva">Luis Villanueva (Formulación causal de influencia)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="scope">Alcance de la investigación</label>
+              <select id="scope">
+                <option value="correlacional">Correlacional (relación / asociación)</option>
+                <option value="explicativo">Explicativo (causa-efecto / influencia)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="direction">Dirección de la relación</label>
+              <select id="direction">
+                <option value="directa">Directa (positiva)</option>
+                <option value="inversa">Inversa (negativa)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="items-count">Ítems por dimensión</label>
+              <select id="items-count">
+                <option value="3">3 ítems por dimensión</option>
+                <option value="4" selected>4 ítems por dimensión</option>
+                <option value="5">5 ítems por dimensión</option>
+                <option value="6">6 ítems por dimensión</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="scale">Escala de medición</label>
+              <select id="scale">
+                <option value="likert_acuerdo">Escala Likert de acuerdo (1 = Totalmente en desacuerdo a 5 = Totalmente de acuerdo)</option>
+                <option value="likert_frecuencia">Escala Likert de frecuencia (1 = Nunca a 5 = Siempre)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="research-type">Tipo de investigación</label>
+              <select id="research-type">
+                <option value="Básica">Básica (sustantiva / teórica)</option>
+                <option value="Aplicada">Aplicada (tecnológica / práctica)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="technique">Técnica de recolección</label>
+              <select id="technique">
+                <option value="Encuesta">Encuesta</option>
+                <option value="Observación">Observación sistemática</option>
+                <option value="Análisis documental">Análisis documental</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="instrument">Instrumento (opcional)</label>
+              <input type="text" id="instrument" placeholder="Ej. Cuestionario estructurado tipo Likert" />
+            </div>
+
+            <div class="field">
+              <label for="sample">Muestra (opcional)</label>
+              <input type="text" id="sample" placeholder="Ej. 120 colaboradores (muestreo probabilístico)" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-generate" id="btn-generate">
+            ⚡ Generar título, POH y tablas claves
+          </button>
+        </section>
+      </form>
+
+      <!-- PANEL DE RESULTADOS -->
+      <section id="results-section" class="results-section" aria-live="polite" aria-label="Resultados metodológicos generados">
+        <div class="export-toolbar no-print">
+          <div>
+            <strong style="color: var(--teal-900);">📄 Documento generado con coherencia horizontal y formato APA 7.ª edición</strong>
+            <div style="font-size: 0.84rem; color: var(--text-muted);">
+              Exportación configurada en Times New Roman 12 pt, interlineado doble, márgenes 2,54 cm y tablas sin líneas verticales.
+            </div>
+          </div>
+          <div class="export-buttons">
+            <button type="button" class="btn-teal" id="btn-copy-all">📋 Copiar todo</button>
+            <button type="button" class="btn-soft-teal" id="btn-export-doc">📘 Descargar Word APA 7 (.doc)</button>
+            <button type="button" class="btn-soft-ochre" id="btn-export-txt">📝 Descargar texto (.txt)</button>
+            <button type="button" class="btn-ghost" id="btn-print-pdf">🖨️ Imprimir / PDF (APA 7)</button>
+          </div>
+        </div>
+
+        <!-- Tarjeta 1: Tituladora -->
+        <article class="card" id="card-titles">
+          <div class="card-header">
+            <h3 class="card-title">1. Propuestas de título tentativo</h3>
+            <button type="button" class="btn-ghost no-print" data-copy-target="out-titles">Copiar</button>
+          </div>
+          <div id="out-titles"></div>
+        </article>
+
+        <!-- Tarjeta 2: Problema -->
+        <article class="card" id="card-problems">
+          <div class="card-header">
+            <h3 class="card-title">2. Formulación del problema (General y Específicos)</h3>
+            <button type="button" class="btn-ghost no-print" data-copy-target="out-problems">Copiar</button>
+          </div>
+          <div id="out-problems"></div>
+        </article>
+
+        <!-- Tarjeta 3: Objetivos -->
+        <article class="card" id="card-objectives">
+          <div class="card-header">
+            <h3 class="card-title">3. Objetivos de la investigación (General y Específicos)</h3>
+            <button type="button" class="btn-ghost no-print" data-copy-target="out-objectives">Copiar</button>
+          </div>
+          <div id="out-objectives"></div>
+        </article>
+
+        <!-- Tarjeta 4: Hipótesis -->
+        <article class="card" id="card-hypotheses">
+          <div class="card-header">
+            <h3 class="card-title">4. Hipótesis de investigación (Alterna H₁ y Nula H₀)</h3>
+            <button type="button" class="btn-ghost no-print" data-copy-target="out-hypotheses">Copiar</button>
+          </div>
+          <div id="out-hypotheses"></div>
+        </article>
+
+        <!-- Tarjeta 5: Operacionalización -->
+        <article class="card" id="card-oper">
+          <div class="card-header">
+            <h3 class="card-title">5. Matriz de Operacionalización de Variables</h3>
+            <div class="no-print" style="display:flex; gap:8px;">
+              <button type="button" class="btn-soft-ochre" id="btn-vary-items">🔄 Variar ítems</button>
+              <button type="button" class="btn-ghost" data-copy-target="out-oper">Copiar tabla</button>
+            </div>
+          </div>
+          <div id="out-oper"></div>
+        </article>
+
+        <!-- Tarjeta 6: Matriz de Consistencia -->
+        <article class="card" id="card-consistency">
+          <div class="card-header">
+            <h3 class="card-title">6. Matriz de Consistencia Metodológica</h3>
+            <button type="button" class="btn-ghost no-print" data-copy-target="out-consistency">Copiar tabla</button>
+          </div>
+          <div id="out-consistency"></div>
+        </article>
+
+        <!-- Tarjeta 7: Matriz Metodológica -->
+        <article class="card" id="card-methodology">
+          <div class="card-header">
+            <h3 class="card-title">7. Matriz de Diseño Metodológico</h3>
+            <button type="button" class="btn-ghost no-print" data-copy-target="out-methodology">Copiar tabla</button>
+          </div>
+          <div id="out-methodology"></div>
+        </article>
+
+        <!-- Tarjeta 8: Nota metodológica -->
+        <article class="card" id="card-note">
+          <div class="card-header">
+            <h3 class="card-title">8. Nota metodológica y referencia bibliográfica (APA 7)</h3>
+            <button type="button" class="btn-ghost no-print" data-copy-target="out-note">Copiar</button>
+          </div>
+          <div id="out-note"></div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "nexo_arquitecto_sesion_v1";
+
+      const CONCEPT_DB = {
+        "clima organizacional": "Conjunto de percepciones compartidas por los miembros de una organización respecto a su entorno laboral, estructura, liderazgo, comunicación y condiciones psicosociales que influyen en su comportamiento (Chiavenato, 2019).",
+        "desempeño laboral": "Grado de eficacia, eficiencia y calidad con el que un trabajador cumple las funciones, metas y estándares establecidos para su puesto dentro de la organización (Robbins & Judge, 2022).",
+        "liderazgo transformacional": "Estilo de dirección mediante el cual el líder inspira, motiva intelectualmente y atiende de manera individualizada a sus colaboradores para alcanzar metas superiores (Bass & Riggio, 2006).",
+        "satisfacción laboral": "Actitud general y estado emocional positivo resultante de la valoración que realiza el trabajador sobre su puesto, remuneración y condiciones laborales (Locke, 1976)."
+      };
+
+      let state = {
+        org: "",
+        population: "",
+        place: "",
+        year: "2026",
+        v1Name: "",
+        v1Def: "",
+        d1: ["", "", ""],
+        v2Name: "",
+        v2Def: "",
+        d2: ["", "", ""],
+        crossMap: [0, 1, 2],
+        author: "vara",
+        scope: "correlacional",
+        direction: "directa",
+        itemsCount: 4,
+        scale: "likert_acuerdo",
+        researchType: "Básica",
+        technique: "Encuesta",
+        instrument: "",
+        sample: "",
+        itemSeed: 0,
+        generated: false
+      };
+
+      function escapeHTML(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function lowerFirst(str) {
+        const clean = (str || "").trim();
+        if (!clean) return "";
+        return clean.charAt(0).toLowerCase() + clean.slice(1);
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2800);
+      }
+
+      function saveToLocalStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const badge = document.getElementById("autosave-status");
+          if (badge) {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, "0");
+            const mm = String(now.getMinutes()).padStart(2, "0");
+            badge.textContent = `Autoguardado ${hh}:${mm}`;
+          }
+        } catch (e) {
+          // Ignorar errores de almacenamiento restringido
+        }
+      }
+
+      function loadFromLocalStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state = Object.assign({}, state, parsed);
+            return true;
+          }
+        } catch (e) {
+          return false;
+        }
+        return false;
+      }
+
+      function syncInputsToState() {
+        state.org = document.getElementById("org").value.trim();
+        state.population = document.getElementById("population").value.trim();
+        state.place = document.getElementById("place").value.trim();
+        state.year = document.getElementById("year").value.trim();
+        state.v1Name = document.getElementById("v1-name").value.trim();
+        state.v1Def = document.getElementById("v1-def").value.trim();
+        state.v2Name = document.getElementById("v2-name").value.trim();
+        state.v2Def = document.getElementById("v2-def").value.trim();
+        state.author = document.getElementById("author").value;
+        state.scope = document.getElementById("scope").value;
+        state.direction = document.getElementById("direction").value;
+        state.itemsCount = parseInt(document.getElementById("items-count").value, 10) || 4;
+        state.scale = document.getElementById("scale").value;
+        state.researchType = document.getElementById("research-type").value;
+        state.technique = document.getElementById("technique").value;
+        state.instrument = document.getElementById("instrument").value.trim();
+        state.sample = document.getElementById("sample").value.trim();
+        saveToLocalStorage();
+      }
+
+      function renderCrossMapUI() {
+        const container = document.getElementById("cross-map-container");
+        if (!container) return;
+        while (state.crossMap.length < state.d1.length) {
+          const nextIdx = state.crossMap.length;
+          state.crossMap.push(nextIdx < state.d2.length ? nextIdx : -1);
+        }
+        state.crossMap = state.crossMap.slice(0, state.d1.length);
+
+        const v2Label = state.v2Name || "Variable 2 completa";
+
+        container.innerHTML = state.d1
+          .map((d1Val, idx) => {
+            const labelD1 = d1Val.trim() ? `D1.${idx + 1}: ${escapeHTML(d1Val.trim())}` : `D1.${idx + 1} (sin nombre)`;
+            const selectedTarget = state.crossMap[idx];
+
+            const optionsHTML = [
+              `<option value="-1" ${selectedTarget === -1 ? "selected" : ""}>Variable 2 completa (${escapeHTML(v2Label)})</option>`,
+              ...state.d2.map((d2Val, j) => {
+                const labelD2 = d2Val.trim() ? `D2.${j + 1}: ${escapeHTML(d2Val.trim())}` : `D2.${j + 1} (sin nombre)`;
+                return `<option value="${j}" ${selectedTarget === j ? "selected" : ""}>${labelD2}</option>`;
+              })
+            ].join("");
+
+            return `
+              <div class="map-item">
+                <label for="map-sel-${idx}" style="font-size:0.83rem;"><strong>${labelD1}</strong> se articula con:</label>
+                <select id="map-sel-${idx}" data-map-idx="${idx}">
+                  ${optionsHTML}
+                </select>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderDimensionsUI() {
+        const d1List = document.getElementById("d1-list");
+        const d2List = document.getElementById("d2-list");
+
+        d1List.innerHTML = state.d1
+          .map(
+            (val, idx) => `
+          <div class="dim-row">
+            <span class="dim-badge">D1.${idx + 1}</span>
+            <input type="text" aria-label="Nombre de dimensión ${idx + 1} de Variable 1"
+              data-var="1" data-idx="${idx}" value="${escapeHTML(val)}"
+              placeholder="Dimensión ${idx + 1} de V1" />
+            ${
+              state.d1.length > 1
+                ? `<button type="button" class="btn-danger-sm" data-del-var="1" data-idx="${idx}" aria-label="Eliminar dimensión D1.${idx + 1}">✕</button>`
+                : ""
+            }
+          </div>`
+          )
+          .join("");
+
+        d2List.innerHTML = state.d2
+          .map(
+            (val, idx) => `
+          <div class="dim-row">
+            <span class="dim-badge">D2.${idx + 1}</span>
+            <input type="text" aria-label="Nombre de dimensión ${idx + 1} de Variable 2"
+              data-var="2" data-idx="${idx}" value="${escapeHTML(val)}"
+              placeholder="Dimensión ${idx + 1} de V2" />
+            ${
+              state.d2.length > 1
+                ? `<button type="button" class="btn-danger-sm" data-del-var="2" data-idx="${idx}" aria-label="Eliminar dimensión D2.${idx + 1}">✕</button>`
+                : ""
+            }
+          </div>`
+          )
+          .join("");
+
+        renderCrossMapUI();
+      }
+
+      function populateFormFromState() {
+        document.getElementById("org").value = state.org || "";
+        document.getElementById("population").value = state.population || "";
+        document.getElementById("place").value = state.place || "";
+        document.getElementById("year").value = state.year || "2026";
+        document.getElementById("v1-name").value = state.v1Name || "";
+        document.getElementById("v1-def").value = state.v1Def || "";
+        document.getElementById("v2-name").value = state.v2Name || "";
+        document.getElementById("v2-def").value = state.v2Def || "";
+        document.getElementById("author").value = state.author || "vara";
+        document.getElementById("scope").value = state.scope || "correlacional";
+        document.getElementById("direction").value = state.direction || "directa";
+        document.getElementById("items-count").value = String(state.itemsCount || 4);
+        document.getElementById("scale").value = state.scale || "likert_acuerdo";
+        document.getElementById("research-type").value = state.researchType || "Básica";
+        document.getElementById("technique").value = state.technique || "Encuesta";
+        document.getElementById("instrument").value = state.instrument || "";
+        document.getElementById("sample").value = state.sample || "";
+        renderDimensionsUI();
+      }
+
+      function suggestDefinition(varNum) {
+        const inputName = document.getElementById(varNum === 1 ? "v1-name" : "v2-name");
+        const inputDef = document.getElementById(varNum === 1 ? "v1-def" : "v2-def");
+        const name = inputName.value.trim();
+        if (!name) {
+          showToast(`Primero escriba el nombre de la Variable ${varNum}.`);
+          inputName.focus();
+          return;
+        }
+        const key = name.toLowerCase();
+        inputDef.value =
+          CONCEPT_DB[key] ||
+          `Constructo teórico que comprende el conjunto de atributos, procesos y manifestaciones observables asociadas a ${lowerFirst(name)} dentro del contexto organizacional evaluado (Autor referencial, año).`;
+        syncInputsToState();
+        showToast(`Definición conceptual sugerida para ${name}.`);
+      }
+
+      function validateForm() {
+        const requiredFields = [
+          { id: "org", wrap: "wrap-org" },
+          { id: "population", wrap: "wrap-pop" },
+          { id: "place", wrap: "wrap-place" },
+          { id: "year", wrap: "wrap-year" },
+          { id: "v1-name", wrap: "wrap-v1-name" },
+          { id: "v2-name", wrap: "wrap-v2-name" }
+        ];
+
+        let valid = true;
+        let firstInvalid = null;
+
+        requiredFields.forEach((f) => {
+          const el = document.getElementById(f.id);
+          const wrap = document.getElementById(f.wrap);
+          if (!el.value.trim()) {
+            wrap.classList.add("field-error");
+            valid = false;
+            if (!firstInvalid) firstInvalid = el;
+          } else {
+            wrap.classList.remove("field-error");
+          }
+        });
+
+        if (!valid && firstInvalid) {
+          firstInvalid.focus();
+          showToast("Complete los campos obligatorios marcados con *.");
+        }
+        return valid;
+      }
+
+      function buildSampleItems(varName, dimName, count, scaleType, seed) {
+        const plantillasAcuerdo = [
+          `Considero que ${lowerFirst(dimName)} fortalece de manera efectiva los procesos de ${lowerFirst(varName)}.`,
+          `En mi área de trabajo se promueven prácticas claras vinculadas con ${lowerFirst(dimName)}.`,
+          `Percibo coherencia entre las políticas institucionales y el desarrollo de ${lowerFirst(dimName)}.`,
+          `Los recursos y criterios disponibles facilitan el adecuado cumplimiento de ${lowerFirst(dimName)}.`,
+          `La gestión actual evidencia resultados favorables en el componente de ${lowerFirst(dimName)}.`,
+          `Me siento respaldado por la organización en las actividades relacionadas con ${lowerFirst(dimName)}.`,
+          `Los procedimientos internos permiten evaluar objetivamente ${lowerFirst(dimName)}.`
+        ];
+
+        const plantillasFrecuencia = [
+          `Con qué frecuencia se aplican acciones planificadas en torno a ${lowerFirst(dimName)}.`,
+          `Con qué frecuencia participa usted en actividades vinculadas con ${lowerFirst(dimName)}.`,
+          `Con qué frecuencia se supervisa y retroalimenta el cumplimiento de ${lowerFirst(dimName)}.`,
+          `Con qué frecuencia los procedimientos de ${lowerFirst(dimName)} se ejecutan sin contratiempos.`,
+          `Con qué frecuencia se registran mejoras verificables en ${lowerFirst(dimName)}.`,
+          `Con qué frecuencia el equipo coordina soluciones frente a dificultades en ${lowerFirst(dimName)}.`,
+          `Con qué frecuencia se cumplen los estándares establecidos para ${lowerFirst(dimName)}.`
+        ];
+
+        const bank = scaleType === "likert_frecuencia" ? plantillasFrecuencia : plantillasAcuerdo;
+        const result = [];
+        for (let i = 0; i < count; i++) {
+          const text = bank[(i + seed) % bank.length];
+          result.push(`Ítem ${i + 1}: ${text}`);
+        }
+        return result;
+      }
+
+      function buildPOH() {
+        const v1 = state.v1Name;
+        const v2 = state.v2Name;
+        const v1Low = lowerFirst(v1);
+        const v2Low = lowerFirst(v2);
+        const pop = lowerFirst(state.population);
+        const org = state.org;
+        const place = state.place;
+        const year = state.year;
+        const ctx = `en los ${pop} de ${org}, ${place}, ${year}`;
+
+        const activeD1 = state.d1
+          .map((name, i) => ({ name: name.trim() || `Dimensión ${i + 1} de ${v1}`, idx: i }))
+          .filter((d) => d.name.length > 0);
+
+        const activeD2 = state.d2.map((name, i) => name.trim() || `Dimensión ${i + 1} de ${v2}`);
+
+        const isCorr = state.scope === "correlacional";
+        const isDirect = state.direction === "directa";
+        const dirWord = isDirect ? "directa" : "inversa";
+        const dirComp = isDirect ? "mayor" : "menor";
+
+        const titles = isCorr
+          ? [
+              `${v1} y ${v2} ${ctx}`,
+              `Relación entre ${v1Low} y ${v2Low} ${ctx}`,
+              `${v1} y su asociación con ${v2Low} ${ctx}`
+            ]
+          : [
+              `Influencia de ${v1Low} en ${v2Low} ${ctx}`,
+              `Efecto de ${v1Low} sobre ${v2Low} ${ctx}`,
+              `${v1} como factor determinante de ${v2Low} ${ctx}`
+            ];
+
+        function composeLevel(term1, term2) {
+          const t1Low = lowerFirst(term1);
+          const t2Low = lowerFirst(term2);
+          let problem = "";
+          let objective = "";
+          let h1 = "";
+          let h0 = "";
+
+          if (state.author === "vara") {
+            if (isCorr) {
+              problem = `¿En qué medida ${t1Low} se relaciona con ${t2Low} ${ctx}?`;
+              objective = `Determinar en qué medida ${t1Low} se relaciona con ${t2Low} ${ctx}.`;
+              h1 = `Existe una relación ${dirWord} y significativa (p < 0,05) entre ${t1Low} y ${t2Low} ${ctx}.`;
+              h0 = `No existe una relación significativa (p ≥ 0,05) entre ${t1Low} y ${t2Low} ${ctx}.`;
+            } else {
+              problem = `¿En qué medida ${t1Low} influye en ${t2Low} ${ctx}?`;
+              objective = `Determinar en qué medida ${t1Low} influye en ${t2Low} ${ctx}.`;
+              h1 = `${term1} influye de manera ${dirWord} y significativa (p < 0,05) en ${t2Low} ${ctx}.`;
+              h0 = `${term1} no influye significativamente (p ≥ 0,05) en ${t2Low} ${ctx}.`;
+            }
+          } else if (state.author === "sampieri") {
+            if (isCorr) {
+              problem = `¿Cuál es la relación que existe entre ${t1Low} y ${t2Low} ${ctx}?`;
+              objective = `Establecer la relación que existe entre ${t1Low} y ${t2Low} ${ctx}.`;
+              h1 = `A mayor nivel de ${t1Low}, ${dirComp} nivel de ${t2Low} ${ctx}.`;
+              h0 = `No existe correlación significativa entre ${t1Low} y ${t2Low} ${ctx}.`;
+            } else {
+              problem = `¿Cuál es el efecto de ${t1Low} sobre ${t2Low} ${ctx}?`;
+              objective = `Analizar el efecto de ${t1Low} sobre ${t2Low} ${ctx}.`;
+              h1 = `A mayor nivel de ${t1Low}, se produce un ${dirComp} nivel de ${t2Low} ${ctx}.`;
+              h0 = `${term1} no produce un efecto significativo sobre ${t2Low} ${ctx}.`;
+            }
+          } else {
+            if (isCorr) {
+              problem = `¿De qué manera ${t1Low} se vincula con ${t2Low} ${ctx}?`;
+              objective = `Identificar de qué manera ${t1Low} se vincula con ${t2Low} ${ctx}.`;
+              h1 = `${term1} se vincula de forma ${dirWord} y significativa con ${t2Low} ${ctx}.`;
+              h0 = `${term1} no se vincula significativamente con ${t2Low} ${ctx}.`;
+            } else {
+              problem = `¿De qué manera ${t1Low} influye causalmente en ${t2Low} ${ctx}?`;
+              objective = `Explicar de qué manera ${t1Low} influye causalmente en ${t2Low} ${ctx}.`;
+              h1 = `${term1} influye causalmente y de manera ${dirWord} en ${t2Low} ${ctx}.`;
+              h0 = `${term1} no influye causalmente en ${t2Low} ${ctx}.`;
+            }
+          }
+
+          return { problem, objective, h1, h0 };
+        }
+
+        const general = composeLevel(v1, v2);
+
+        const specifics = activeD1.map((d1Obj, i) => {
+          const targetIdx = state.crossMap[d1Obj.idx];
+          const targetName =
+            targetIdx !== undefined && targetIdx >= 0 && activeD2[targetIdx]
+              ? activeD2[targetIdx]
+              : v2;
+          return {
+            code: `Específico ${i + 1}`,
+            d1Label: d1Obj.name,
+            d2Label: targetName,
+            ...composeLevel(d1Obj.name, targetName)
+          };
+        });
+
+        return { titles, general, specifics, activeD1, activeD2 };
+      }
+
+      function renderResults(shouldScroll) {
+        if (!validateForm()) return;
+        syncInputsToState();
+        state.generated = true;
+        saveToLocalStorage();
+
+        const data = buildPOH();
+        const resultsEl = document.getElementById("results-section");
+        resultsEl.classList.add("visible");
+
+        document.getElementById("out-titles").innerHTML = `
+          <ol class="result-list">
+            ${data.titles.map((t) => `<li><strong>${escapeHTML(t)}</strong></li>`).join("")}
+          </ol>
+        `;
+
+        document.getElementById("out-problems").innerHTML = `
+          <p><strong>Problema general:</strong> ${escapeHTML(data.general.problem)}</p>
+          <p style="margin-bottom:6px;"><strong>Problemas específicos:</strong></p>
+          <ol class="result-list">
+            ${data.specifics.map((s) => `<li>${escapeHTML(s.problem)}</li>`).join("")}
+          </ol>
+        `;
+
+        document.getElementById("out-objectives").innerHTML = `
+          <p><strong>Objetivo general:</strong> ${escapeHTML(data.general.objective)}</p>
+          <p style="margin-bottom:6px;"><strong>Objetivos específicos:</strong></p>
+          <ol class="result-list">
+            ${data.specifics.map((s) => `<li>${escapeHTML(s.objective)}</li>`).join("")}
+          </ol>
+        `;
+
+        document.getElementById("out-hypotheses").innerHTML = `
+          <div class="hypothesis-pair">
+            <p><strong>Hipótesis general alterna (H₁):</strong> ${escapeHTML(data.general.h1)}</p>
+            <p><strong>Hipótesis general nula (H₀):</strong> ${escapeHTML(data.general.h0)}</p>
+          </div>
+          ${data.specifics
+            .map(
+              (s, idx) => `
+            <div class="hypothesis-pair">
+              <p><strong>Hipótesis específica ${idx + 1} (H₁<sub>${idx + 1}</sub>):</strong> ${escapeHTML(s.h1)}</p>
+              <p><strong>Hipótesis específica nula ${idx + 1} (H₀<sub>${idx + 1}</sub>):</strong> ${escapeHTML(s.h0)}</p>
+            </div>`
+            )
+            .join("")}
+        `;
+
+        const scaleLabel =
+          state.scale === "likert_frecuencia"
+            ? "Ordinal – Likert de frecuencia (1 = Nunca a 5 = Siempre)"
+            : "Ordinal – Likert de acuerdo (1 = Totalmente en desacuerdo a 5 = Totalmente de acuerdo)";
+
+        const v1DefText =
+          state.v1Def ||
+          `Conjunto de atributos y procesos teóricos que configuran ${lowerFirst(state.v1Name)} en la organización.`;
+        const v2DefText =
+          state.v2Def ||
+          `Conjunto de resultados y manifestaciones observables que expresan ${lowerFirst(state.v2Name)} en la población.`;
+
+        const operRows = [];
+
+        data.activeD1.forEach((d, idx) => {
+          const items = buildSampleItems(state.v1Name, d.name, state.itemsCount, state.scale, state.itemSeed + idx);
+          operRows.push(`
+            <tr>
+              ${
+                idx === 0
+                  ? `<td rowspan="${data.activeD1.length}"><strong>${escapeHTML(state.v1Name)}</strong><br><small>(Independiente)</small></td>
+                     <td rowspan="${data.activeD1.length}">${escapeHTML(v1DefText)}</td>`
+                  : ""
+              }
+              <td>${escapeHTML(d.name)}</td>
+              <td>Grado de cumplimiento de ${escapeHTML(lowerFirst(d.name))}<br>Nivel de gestión de ${escapeHTML(lowerFirst(d.name))}</td>
+              <td>${items.map((it) => `<div>${escapeHTML(it)}</div>`).join("")}</td>
+              ${idx === 0 ? `<td rowspan="${data.activeD1.length}">${escapeHTML(scaleLabel)}</td>` : ""}
+            </tr>
+          `);
+        });
+
+        data.activeD2.forEach((dName, idx) => {
+          const items = buildSampleItems(state.v2Name, dName, state.itemsCount, state.scale, state.itemSeed + idx + 10);
+          operRows.push(`
+            <tr>
+              ${
+                idx === 0
+                  ? `<td rowspan="${data.activeD2.length}"><strong>${escapeHTML(state.v2Name)}</strong><br><small>(Dependiente)</small></td>
+                     <td rowspan="${data.activeD2.length}">${escapeHTML(v2DefText)}</td>`
+                  : ""
+              }
+              <td>${escapeHTML(dName)}</td>
+              <td>Índice de logro en ${escapeHTML(lowerFirst(dName))}<br>Efectividad percibida de ${escapeHTML(lowerFirst(dName))}</td>
+              <td>${items.map((it) => `<div>${escapeHTML(it)}</div>`).join("")}</td>
+              ${idx === 0 ? `<td rowspan="${data.activeD2.length}">${escapeHTML(scaleLabel)}</td>` : ""}
+            </tr>
+          `);
+        });
+
+        document.getElementById("out-oper").innerHTML = `
+          <div class="apa-caption">
+            <span class="apa-num">Tabla 1</span>
+            <span class="apa-title">Operacionalización de las variables ${escapeHTML(state.v1Name)} y ${escapeHTML(state.v2Name)}</span>
+          </div>
+          <div class="table-wrap">
+            <table class="apa-table">
+              <thead>
+                <tr>
+                  <th>Variable</th>
+                  <th>Definición conceptual</th>
+                  <th>Dimensiones</th>
+                  <th>Indicadores</th>
+                  <th>Ítems modelo</th>
+                  <th>Escala</th>
+                </tr>
+              </thead>
+              <tbody>${operRows.join("")}</tbody>
+            </table>
+          </div>
+          <p class="apa-note"><em>Nota.</em> Elaboración propia a partir de la estructura operacional del estudio (${escapeHTML(state.year)}).</p>
+        `;
+
+        const consistencyRows = [
+          `<tr>
+            <td><strong>Nivel General</strong><br>V1: ${escapeHTML(state.v1Name)}<br>V2: ${escapeHTML(state.v2Name)}</td>
+            <td>${escapeHTML(data.general.problem)}</td>
+            <td>${escapeHTML(data.general.objective)}</td>
+            <td><strong>H₁:</strong> ${escapeHTML(data.general.h1)}<br><br><strong>H₀:</strong> ${escapeHTML(data.general.h0)}</td>
+          </tr>`,
+          ...data.specifics.map(
+            (s, i) => `
+            <tr>
+              <td><strong>${escapeHTML(s.code)}</strong><br>D1.${i + 1}: ${escapeHTML(s.d1Label)}<br>→ ${escapeHTML(s.d2Label)}</td>
+              <td>${escapeHTML(s.problem)}</td>
+              <td>${escapeHTML(s.objective)}</td>
+              <td><strong>H₁<sub>${i + 1}</sub>:</strong> ${escapeHTML(s.h1)}<br><br><strong>H₀<sub>${i + 1}</sub>:</strong> ${escapeHTML(s.h0)}</td>
+            </tr>`
+          )
+        ];
+
+        document.getElementById("out-consistency").innerHTML = `
+          <div class="apa-caption">
+            <span class="apa-num">Tabla 2</span>
+            <span class="apa-title">Matriz de consistencia interna de la investigación</span>
+          </div>
+          <div class="table-wrap">
+            <table class="apa-table">
+              <thead>
+                <tr>
+                  <th>Variables / Dimensiones</th>
+                  <th>Problema</th>
+                  <th>Objetivos</th>
+                  <th>Hipótesis (H₁ y H₀)</th>
+                </tr>
+              </thead>
+              <tbody>${consistencyRows.join("")}</tbody>
+            </table>
+          </div>
+          <p class="apa-note"><em>Nota.</em> Coherencia horizontal entre problemas, objetivos e hipótesis (${escapeHTML(state.year)}).</p>
+        `;
+
+        const levelText =
+          state.scope === "correlacional"
+            ? "Correlacional (asociativo)"
+            : "Explicativo (causal)";
+        const designText =
+          state.scope === "correlacional"
+            ? "No experimental, de corte transversal – correlacional"
+            : "No experimental, de corte transversal – causal (o cuasiexperimental según intervención)";
+        const instText = state.instrument || `Cuestionario estructurado para ${state.v1Name} y ${state.v2Name}`;
+        const sampleText = state.sample || `Censal o probabilística estratificada de ${state.population}`;
+        const statsText =
+          state.scope === "correlacional"
+            ? "Estadística descriptiva (frecuencias, media, desviación estándar) e inferencial mediante prueba de normalidad (Kolmogorov-Smirnov / Shapiro-Wilk) y coeficiente Rho de Spearman o r de Pearson (p < 0,05)."
+            : "Estadística descriptiva e inferencial mediante prueba de normalidad y modelos de regresión lineal / ordinal (R², β, p < 0,05).";
+
+        document.getElementById("out-methodology").innerHTML = `
+          <div class="apa-caption">
+            <span class="apa-num">Tabla 3</span>
+            <span class="apa-title">Matriz de diseño metodológico del proyecto</span>
+          </div>
+          <div class="table-wrap">
+            <table class="apa-table">
+              <thead>
+                <tr>
+                  <th>Componente metodológico</th>
+                  <th>Especificación técnica</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Tipo de investigación</strong></td><td>${escapeHTML(state.researchType)}</td></tr>
+                <tr><td><strong>Nivel / Alcance</strong></td><td>${escapeHTML(levelText)}</td></tr>
+                <tr><td><strong>Enfoque</strong></td><td>Cuantitativo</td></tr>
+                <tr><td><strong>Diseño</strong></td><td>${escapeHTML(designText)}</td></tr>
+                <tr><td><strong>Población</strong></td><td>${escapeHTML(state.population)} de ${escapeHTML(state.org)} (${escapeHTML(state.place)}, ${escapeHTML(state.year)})</td></tr>
+                <tr><td><strong>Muestra</strong></td><td>${escapeHTML(sampleText)}</td></tr>
+                <tr><td><strong>Técnica de recolección</strong></td><td>${escapeHTML(state.technique)}</td></tr>
+                <tr><td><strong>Instrumento</strong></td><td>${escapeHTML(instText)}</td></tr>
+                <tr><td><strong>Escala de medición</strong></td><td>${escapeHTML(scaleLabel)}</td></tr>
+                <tr><td><strong>Análisis de datos</strong></td><td>${escapeHTML(statsText)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="apa-note"><em>Nota.</em> Lineamientos metodológicos cuantitativos bajo estándares APA 7.ª edición.</p>
+        `;
+
+        const refs = {
+          vara: {
+            note: "La formulación sigue la estructura interrogativa de precisión cuantitativa («¿En qué medida…?») y contraste estadístico explícito (p < 0,05) propuesta por Arístides Vara Horna para investigaciones empresariales y sociales.",
+            apa: "Vara Horna, A. A. (2015). <em>7 pasos para elaborar una tesis: Cómo elaborar y asesorar una tesis para Ciencias Administrativas, Finanzas, Ciencias Sociales y Humanidades</em>. Empresa Editora Macro."
+          },
+          sampieri: {
+            note: "La arquitectura metodológica sigue el enfoque cuantitativo de Roberto Hernández Sampieri, formulando hipótesis direccionales («A mayor…, mayor/menor…») alineadas al alcance correlacional o explicativo.",
+            apa: "Hernández-Sampieri, R., & Mendoza Torres, C. P. (2018). <em>Metodología de la investigación: Las rutas cuantitativa, cualitativa y mixta</em>. McGraw-Hill Education."
+          },
+          villanueva: {
+            note: "La redacción adopta el esquema de articulación causal y funcional propuesto por Luis Villanueva, enfatizando el modo de vinculación o influencia entre constructos.",
+            apa: "Villanueva, L. (2020). <em>Metodología de la investigación científica: Guía práctica para proyectos y tesis universitarias</em>. Fondo Editorial Universitario."
+          }
+        };
+
+        const refObj = refs[state.author] || refs.vara;
+        document.getElementById("out-note").innerHTML = `
+          <p>${escapeHTML(refObj.note)}</p>
+          <p style="padding-left: 1.27cm; text-indent: -1.27cm;">${refObj.apa}</p>
+        `;
+
+        if (shouldScroll) {
+          resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        showToast("Coherencia metodológica generada correctamente.");
+      }
+
+      async function copyText(text, label) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(`${label} copiado al portapapeles.`);
+        } catch (e) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(`${label} copiado al portapapeles.`);
+        }
+      }
+
+      function getAllPlainText() {
+        const sections = [
+          "NEXO: ARQUITECTO DE COHERENCIA METODOLÓGICA (APA 7)",
+          "=====================================================",
+          "\n1. TÍTULOS TENTATIVOS\n" + document.getElementById("out-titles").innerText,
+          "\n2. FORMULACIÓN DEL PROBLEMA\n" + document.getElementById("out-problems").innerText,
+          "\n3. OBJETIVOS DE LA INVESTIGACIÓN\n" + document.getElementById("out-objectives").innerText,
+          "\n4. HIPÓTESIS DE INVESTIGACIÓN\n" + document.getElementById("out-hypotheses").innerText,
+          "\n5. OPERACIONALIZACIÓN DE VARIABLES\n" + document.getElementById("out-oper").innerText,
+          "\n6. MATRIZ DE CONSISTENCIA\n" + document.getElementById("out-consistency").innerText,
+          "\n7. MATRIZ METODOLÓGICA\n" + document.getElementById("out-methodology").innerText,
+          "\n8. NOTA METODOLÓGICA Y REFERENCIA\n" + document.getElementById("out-note").innerText
+        ];
+        return sections.join("\n");
+      }
+
+      function exportWordAPA7() {
+        const htmlContent = `
+          <html xmlns:o='urn:schemas-microsoft-com:office:office'
+                xmlns:w='urn:schemas-microsoft-com:office:word'
+                xmlns='http://www.w3.org/TR/REC-html40'>
+          <head>
+            <meta charset='utf-8'>
+            <title>Nexo - Proyecto Metodológico APA 7</title>
+            <style>
+              @page {
+                size: 8.5in 11in;
+                margin: 2.54cm 2.54cm 2.54cm 2.54cm;
+              }
+              body {
+                font-family: "Times New Roman", Times, serif;
+                font-size: 12pt;
+                line-height: 200%;
+                color: #000000;
+              }
+              h1 {
+                font-size: 12pt;
+                font-weight: bold;
+                text-align: center;
+                margin-bottom: 12pt;
+              }
+              h2 {
+                font-size: 12pt;
+                font-weight: bold;
+                text-align: left;
+                margin-top: 12pt;
+                margin-bottom: 6pt;
+              }
+              p {
+                margin: 0 0 0 0;
+                text-indent: 1.27cm;
+                text-align: left;
+              }
+              .apa-num {
+                font-weight: bold;
+                display: block;
+                text-indent: 0;
+              }
+              .apa-title {
+                font-style: italic;
+                display: block;
+                text-indent: 0;
+                margin-bottom: 6pt;
+              }
+              table {
+                width: 100%;
+                border-collapse: collapse;
+                font-family: "Times New Roman", Times, serif;
+                font-size: 10pt;
+                line-height: 150%;
+                border-top: 1.5pt solid #000000;
+                border-bottom: 1.5pt solid #000000;
+                margin-bottom: 6pt;
+              }
+              th {
+                font-weight: bold;
+                text-align: left;
+                padding: 6pt;
+                border-bottom: 1pt solid #000000;
+              }
+              td {
+                padding: 6pt;
+                vertical-align: top;
+                border: none;
+              }
+              .apa-note {
+                font-size: 10pt;
+                text-indent: 0;
+                margin-bottom: 12pt;
+              }
+            </style>
+          </head>
+          <body>
+            <h1>Matriz Metodológica y Coherencia del Proyecto de Investigación</h1>
+            <h2>Propuestas de Título Tentativo</h2>
+            ${document.getElementById("out-titles").innerHTML}
+            <h2>Formulación del Problema</h2>
+            ${document.getElementById("out-problems").innerHTML}
+            <h2>Objetivos de la Investigación</h2>
+            ${document.getElementById("out-objectives").innerHTML}
+            <h2>Hipótesis de Investigación</h2>
+            ${document.getElementById("out-hypotheses").innerHTML}
+            <br clear="all" style="page-break-before:always" />
+            ${document.getElementById("out-oper").innerHTML}
+            <br clear="all" style="page-break-before:always" />
+            ${document.getElementById("out-consistency").innerHTML}
+            <br clear="all" style="page-break-before:always" />
+            ${document.getElementById("out-methodology").innerHTML}
+            <h2>Nota Metodológica y Referencia</h2>
+            ${document.getElementById("out-note").innerHTML}
+          </body>
+          </html>
+        `;
+
+        const blob = new Blob(["\ufeff", htmlContent], { type: "application/msword" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Nexo_Proyecto_APA7_${state.year || "2026"}.doc`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Documento Word (.doc) en formato APA 7 descargado.");
+      }
+
+      function exportTxt() {
+        const blob = new Blob([getAllPlainText()], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Nexo_Coherencia_${state.year || "2026"}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Archivo de texto (.txt) descargado.");
+      }
+
+      function exportSessionJSON() {
+        syncInputsToState();
+        const payload = {
+          app: "Nexo: Arquitecto de coherencia metodológica",
+          version: "1.0",
+          exportedAt: new Date().toISOString(),
+          state: state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        const slug = (state.v1Name || "proyecto").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+        a.download = `nexo_sesion_${slug}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Sesión guardada en archivo .json.");
+      }
+
+      function importSessionJSON(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            const loadedState = parsed.state ? parsed.state : parsed;
+            if (!loadedState || typeof loadedState !== "object" || !Array.isArray(loadedState.d1)) {
+              throw new Error("Formato inválido");
+            }
+            state = Object.assign({}, state, loadedState);
+            populateFormFromState();
+            saveToLocalStorage();
+            if (state.generated) {
+              renderResults(true);
+            }
+            showToast("Sesión JSON restaurada exitosamente.");
+          } catch (err) {
+            showToast("El archivo JSON seleccionado no tiene un formato válido.");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function loadDemoData() {
+        document.querySelectorAll(".field-error").forEach((el) => el.classList.remove("field-error"));
+        state = {
+          org: "Municipalidad Provincial de Huaraz",
+          population: "colaboradores administrativos",
+          place: "Huaraz, Áncash",
+          year: "2026",
+          v1Name: "Clima organizacional",
+          v1Def: CONCEPT_DB["clima organizacional"],
+          d1: ["Comunicación interna", "Liderazgo directivo", "Condiciones laborales"],
+          v2Name: "Desempeño laboral",
+          v2Def: CONCEPT_DB["desempeño laboral"],
+          d2: ["Productividad", "Calidad del servicio", "Trabajo en equipo"],
+          crossMap: [0, 1, 2],
+          author: "vara",
+          scope: "correlacional",
+          direction: "directa",
+          itemsCount: 4,
+          scale: "likert_acuerdo",
+          researchType: "Básica",
+          technique: "Encuesta",
+          instrument: "Cuestionario estructurado de Clima Organizacional y Desempeño Laboral",
+          sample: "115 colaboradores administrativos (muestreo probabilístico aleatorio simple)",
+          itemSeed: 0,
+          generated: true
+        };
+        populateFormFromState();
+        renderResults(true);
+        showToast("Ejemplo precargado: Clima organizacional → Desempeño laboral.");
+      }
+
+      function clearAll() {
+        state = {
+          org: "",
+          population: "",
+          place: "",
+          year: "2026",
+          v1Name: "",
+          v1Def: "",
+          d1: ["", "", ""],
+          v2Name: "",
+          v2Def: "",
+          d2: ["", "", ""],
+          crossMap: [0, 1, 2],
+          author: "vara",
+          scope: "correlacional",
+          direction: "directa",
+          itemsCount: 4,
+          scale: "likert_acuerdo",
+          researchType: "Básica",
+          technique: "Encuesta",
+          instrument: "",
+          sample: "",
+          itemSeed: 0,
+          generated: false
+        };
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        populateFormFromState();
+        document.getElementById("results-section").classList.remove("visible");
+        document.querySelectorAll(".field-error").forEach((el) => el.classList.remove("field-error"));
+        showToast("Formulario y sesión reiniciados.");
+      }
+
+      window.nexoLoadDemo = loadDemoData;
+      window.nexoClearAll = clearAll;
+
+      document.getElementById("config-panel").addEventListener("input", function (e) {
+        const target = e.target;
+        if (target.dataset.var === "1") {
+          const idx = parseInt(target.dataset.idx, 10);
+          state.d1[idx] = target.value;
+          renderCrossMapUI();
+          saveToLocalStorage();
+        } else if (target.dataset.var === "2") {
+          const idx = parseInt(target.dataset.idx, 10);
+          state.d2[idx] = target.value;
+          renderCrossMapUI();
+          saveToLocalStorage();
+        } else {
+          syncInputsToState();
+          if (target.id === "v2-name") {
+            renderCrossMapUI();
+          }
+        }
+      });
+
+      document.getElementById("config-panel").addEventListener("change", function (e) {
+        if (e.target.dataset.mapIdx !== undefined) {
+          const idx = parseInt(e.target.dataset.mapIdx, 10);
+          state.crossMap[idx] = parseInt(e.target.value, 10);
+          saveToLocalStorage();
+        } else {
+          syncInputsToState();
+        }
+      });
+
+      document.getElementById("config-panel").addEventListener("click", function (e) {
+        const delVar = e.target.dataset.delVar;
+        if (delVar === "1") {
+          const idx = parseInt(e.target.dataset.idx, 10);
+          state.d1.splice(idx, 1);
+          state.crossMap.splice(idx, 1);
+          renderDimensionsUI();
+          saveToLocalStorage();
+        } else if (delVar === "2") {
+          const idx = parseInt(e.target.dataset.idx, 10);
+          state.d2.splice(idx, 1);
+          state.crossMap = state.crossMap.map((m) => (m === idx ? -1 : m > idx ? m - 1 : m));
+          renderDimensionsUI();
+          saveToLocalStorage();
+        }
+      });
+
+      document.getElementById("btn-add-d1").addEventListener("click", function () {
+        if (state.d1.length >= 6) {
+          showToast("Máximo 6 dimensiones permitidas por variable.");
+          return;
+        }
+        state.d1.push("");
+        renderDimensionsUI();
+        saveToLocalStorage();
+      });
+
+      document.getElementById("btn-add-d2").addEventListener("click", function () {
+        if (state.d2.length >= 6) {
+          showToast("Máximo 6 dimensiones permitidas por variable.");
+          return;
+        }
+        state.d2.push("");
+        renderDimensionsUI();
+        saveToLocalStorage();
+      });
+
+      document.getElementById("btn-suggest-v1").addEventListener("click", () => suggestDefinition(1));
+      document.getElementById("btn-suggest-v2").addEventListener("click", () => suggestDefinition(2));
+
+      document.getElementById("config-panel").addEventListener("submit", function (e) {
+        e.preventDefault();
+        renderResults(true);
+      });
+
+      document.getElementById("btn-vary-items").addEventListener("click", function () {
+        state.itemSeed += 1;
+        renderResults(false);
+        showToast("Ítems modelo regenerados con nuevas redacciones.");
+      });
+
+      document.getElementById("results-section").addEventListener("click", function (e) {
+        const targetId = e.target.dataset.copyTarget;
+        if (targetId) {
+          const el = document.getElementById(targetId);
+          if (el) copyText(el.innerText, "Bloque");
+        }
+      });
+
+      document.getElementById("btn-copy-all").addEventListener("click", () => copyText(getAllPlainText(), "Todo el proyecto"));
+      document.getElementById("btn-export-doc").addEventListener("click", exportWordAPA7);
+      document.getElementById("btn-export-txt").addEventListener("click", exportTxt);
+      document.getElementById("btn-print-pdf").addEventListener("click", () => window.print());
+
+      document.getElementById("btn-export-json").addEventListener("click", exportSessionJSON);
+      document.getElementById("input-import-json").addEventListener("change", function (e) {
+        importSessionJSON(e.target.files[0]);
+        e.target.value = "";
+      });
+
+      const restored = loadFromLocalStorage();
+      populateFormFromState();
+      if (restored && state.generated) {
+        renderResults(false);
+      }
+    })();
+  </script>
+</body>
+</html>
